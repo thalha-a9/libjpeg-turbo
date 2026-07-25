@@ -1393,7 +1393,7 @@ DLLEXPORT int tj3CompressFromYUVPlanes8(tjhandle handle,
     if (iw[i] != pw[i] || ih != ph[i]) usetmpbuf = 1;
     th[i] = compptr->v_samp_factor * DCTSIZE;
     tmpbufsize += iw[i] * th[i];
-    if ((inbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph[i])) == NULL)
+    if ((inbuf[i] = (JSAMPROW *)calloc(ph[i], sizeof(JSAMPROW))) == NULL)
       THROW("Memory allocation failure");
     ptr = (JSAMPLE *)srcPlanes[i];
     for (row = 0; row < ph[i]; row++) {
@@ -1402,11 +1402,11 @@ DLLEXPORT int tj3CompressFromYUVPlanes8(tjhandle handle,
     }
   }
   if (usetmpbuf) {
-    if ((_tmpbuf = (JSAMPLE *)malloc(sizeof(JSAMPLE) * tmpbufsize)) == NULL)
+    if ((_tmpbuf = (JSAMPLE *)calloc(tmpbufsize, sizeof(JSAMPLE))) == NULL)
       THROW("Memory allocation failure");
     ptr = _tmpbuf;
     for (i = 0; i < cinfo->num_components; i++) {
-      if ((tmpbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * th[i])) == NULL)
+      if ((tmpbuf[i] = (JSAMPROW *)calloc(th[i], sizeof(JSAMPROW))) == NULL)
         THROW("Memory allocation failure");
       for (row = 0; row < th[i]; row++) {
         tmpbuf[i][row] = ptr;
@@ -1638,7 +1638,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
   pw0 = PAD(width, cinfo->max_h_samp_factor);
   ph0 = PAD(height, cinfo->max_v_samp_factor);
 
-  if ((row_pointer = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph0)) == NULL)
+  if ((row_pointer = (JSAMPROW *)calloc(ph0, sizeof(JSAMPROW))) == NULL)
     THROW("Memory allocation failure");
   for (i = 0; i < height; i++) {
     if (this->bottomUp)
@@ -1658,7 +1658,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
     if (!_tmpbuf[i])
       THROW("Memory allocation failure");
     tmpbuf[i] =
-      (JSAMPROW *)malloc(sizeof(JSAMPROW) * cinfo->max_v_samp_factor);
+      (JSAMPROW *)calloc(cinfo->max_v_samp_factor, sizeof(JSAMPROW));
     if (!tmpbuf[i])
       THROW("Memory allocation failure");
     for (row = 0; row < cinfo->max_v_samp_factor; row++) {
@@ -1674,7 +1674,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
                         compptr->v_samp_factor + 32);
     if (!_tmpbuf2[i])
       THROW("Memory allocation failure");
-    tmpbuf2[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * compptr->v_samp_factor);
+    tmpbuf2[i] = (JSAMPROW *)calloc(compptr->v_samp_factor, sizeof(JSAMPROW));
     if (!tmpbuf2[i])
       THROW("Memory allocation failure");
     for (row = 0; row < compptr->v_samp_factor; row++) {
@@ -1688,7 +1688,7 @@ DLLEXPORT int tj3EncodeYUVPlanes8(tjhandle handle, const unsigned char *srcBuf,
     if (strides && strides[i] != 0 && strides[i] < pw[i])
       THROW("Invalid argument");
     ph[i] = ph0 * compptr->v_samp_factor / cinfo->max_v_samp_factor;
-    outbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph[i]);
+    outbuf[i] = (JSAMPROW *)calloc(ph[i], sizeof(JSAMPROW));
     if (!outbuf[i])
       THROW("Memory allocation failure");
     ptr = dstPlanes[i];
@@ -2269,7 +2269,7 @@ DLLEXPORT int tj3DecompressToYUVPlanes8(tjhandle handle,
     if (iw[i] != pw[i] || ih != ph[i]) usetmpbuf = 1;
     th[i] = compptr->v_samp_factor * dctsize;
     tmpbufsize += iw[i] * th[i];
-    if ((outbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph[i])) == NULL)
+    if ((outbuf[i] = (JSAMPROW *)calloc(ph[i], sizeof(JSAMPROW))) == NULL)
       THROW("Memory allocation failure");
     ptr = dstPlanes[i];
     for (row = 0; row < ph[i]; row++) {
@@ -2282,7 +2282,7 @@ DLLEXPORT int tj3DecompressToYUVPlanes8(tjhandle handle,
       THROW("Memory allocation failure");
     ptr = _tmpbuf;
     for (i = 0; i < dinfo->num_components; i++) {
-      if ((tmpbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * th[i])) == NULL)
+      if ((tmpbuf[i] = (JSAMPROW *)calloc(th[i], sizeof(JSAMPROW))) == NULL)
         THROW("Memory allocation failure");
       for (row = 0; row < th[i]; row++) {
         tmpbuf[i][row] = ptr;
@@ -2634,7 +2634,7 @@ DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
 
   if (pitch == 0) pitch = dinfo->output_width * tjPixelSize[pixelFormat];
 
-  if ((row_pointer = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph0)) == NULL)
+  if ((row_pointer = (JSAMPROW *)calloc(ph0, sizeof(JSAMPROW))) == NULL)
     THROW("Memory allocation failure");
   for (i = 0; i < height; i++) {
     if (this->bottomUp)
@@ -2652,7 +2652,7 @@ DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
                         compptr->v_samp_factor + 32);
     if (!_tmpbuf[i])
       THROW("Memory allocation failure");
-    tmpbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * compptr->v_samp_factor);
+    tmpbuf[i] = (JSAMPROW *)calloc(compptr->v_samp_factor, sizeof(JSAMPROW));
     if (!tmpbuf[i])
       THROW("Memory allocation failure");
     for (row = 0; row < compptr->v_samp_factor; row++) {
@@ -2666,7 +2666,7 @@ DLLEXPORT int tj3DecodeYUVPlanes8(tjhandle handle,
     if (strides && strides[i] != 0 && strides[i] < pw[i])
       THROW("Invalid argument");
     ph[i] = ph0 * compptr->v_samp_factor / dinfo->max_v_samp_factor;
-    inbuf[i] = (JSAMPROW *)malloc(sizeof(JSAMPROW) * ph[i]);
+    inbuf[i] = (JSAMPROW *)calloc(ph[i], sizeof(JSAMPROW));
     if (!inbuf[i])
       THROW("Memory allocation failure");
     ptr = (JSAMPLE *)srcPlanes[i];
@@ -2963,7 +2963,7 @@ DLLEXPORT int tj3Transform(tjhandle handle, const unsigned char *jpegBuf,
   dinfo->mem->max_memory_to_use = (long)this->maxMemory * 1048576L;
 
   if ((xinfo =
-       (jpeg_transform_info *)malloc(sizeof(jpeg_transform_info) * n)) == NULL)
+       (jpeg_transform_info *)calloc(n, sizeof(jpeg_transform_info))) == NULL)
     THROW("Memory allocation failure");
   memset(xinfo, 0, sizeof(jpeg_transform_info) * n);
 
@@ -3142,7 +3142,7 @@ DLLEXPORT int tjTransform(tjhandle handle, const unsigned char *jpegBuf,
     srcSubsamp = getSubsamp(this);
   }
 
-  if ((sizes = (size_t *)malloc(n * sizeof(size_t))) == NULL)
+  if ((sizes = (size_t *)calloc(n, sizeof(size_t))) == NULL)
     THROW("Memory allocation failure");
   for (i = 0; i < n; i++) {
     sizes[i] = (size_t)dstSizes[i];

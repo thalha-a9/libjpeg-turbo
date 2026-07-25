@@ -101,7 +101,7 @@ DLLEXPORT int GET_NAME(tj3Compress, BITS_IN_JSAMPLE)
   else if (pitch < width * tjPixelSize[pixelFormat])
     THROW("Invalid argument");
 
-  if ((row_pointer = (_JSAMPROW *)malloc(sizeof(_JSAMPROW) * height)) == NULL)
+  if ((row_pointer = (_JSAMPROW *)calloc(height, sizeof(_JSAMPROW))) == NULL)
     THROW("Memory allocation failure");
 
   CATCH_LIBJPEG(this);
@@ -236,7 +236,7 @@ DLLEXPORT int GET_NAME(tj3Decompress, BITS_IN_JSAMPLE)
     croppedHeight = this->croppingRegion.h;
 #endif
   if ((row_pointer =
-       (_JSAMPROW *)malloc(sizeof(_JSAMPROW) * croppedHeight)) == NULL)
+       (_JSAMPROW *)calloc(croppedHeight, sizeof(_JSAMPROW))) == NULL)
     THROW("Memory allocation failure");
   CATCH_LIBJPEG(this);
   for (i = 0; i < (int)croppedHeight; i++) {
